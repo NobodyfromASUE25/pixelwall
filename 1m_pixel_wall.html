@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1M PIXEL WALL — 1,000,000 պիքսել</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Noto Sans Armenian & Inter for crisp Armenian typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Armenian:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Armenian', 'Inter', sans-serif;
+            background-color: #f4f4f5;
+            color: #09090b;
+            overflow-x: hidden;
+        }
+        /* Subtle blueprint grid background for the viewport area */
+        .canvas-viewport {
+            background-color: #e4e4e7;
+            background-image:
+                linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+            background-size: 20px 20px;
+            touch-action: none;
+            user-select: none;
+        }
+        /* Crisp pixel rendering on the 1000x1000 wall */
+        .pixel-wall {
+            width: 1000px;
+            height: 1000px;
+            background-color: #ffffff;
+            background-image:
+                linear-gradient(to right, rgba(0, 0, 0, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 0, 0, 0.06) 1px, transparent 1px),
+                linear-gradient(to right, rgba(0, 0, 0, 0.14) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 0, 0, 0.14) 1px, transparent 1px);
+            background-size: 10px 10px, 10px 10px, 100px 100px, 100px 100px;
+            box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.2);
+            transform-origin: 0 0;
+            position: relative;
+        }
+        /* Custom scrollbar for desktop side panel */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #d4d4d8;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col bg-zinc-100 text-zinc-950">
+
+    <!-- Top Header Bar -->
+    <header class="bg-white border-b-2 border-zinc-900 px-3 py-2.5 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 z-30">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-blue-600 border-2 border-zinc-900 rounded-lg flex items-center justify-center shadow-[2px_2px_0px_#09090b] shrink-0">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="square" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none">1M PIXEL WALL</h1>
+                <p class="text-xs sm:text-sm text-zinc-600 font-medium mt-0.5">1,000,000 պիքսել — 1 պիքսել = <span class="text-blue-700 font-bold">10 դրամ</span></p>
+            </div>
+        </div>
+
+        <!-- Live Stats -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <div class="bg-zinc-50 border border-zinc-300 rounded-lg px-2.5 py-1.5 text-center min-w-[78px]">
+                <div class="text-[10px] uppercase tracking-wider font-bold text-zinc-500">Վաճառված</div>
+                <div id="stat-sold" class="text-xs sm:text-sm font-extrabold text-blue-600">0</div>
+            </div>
+            <div class="bg-zinc-50 border border-zinc-300 rounded-lg px-2.5 py-1.5 text-center min-w-[78px]">
+                <div class="text-[10px] uppercase tracking-wider font-bold text-zinc-500">Ազատ</div>
+                <div id="stat-available" class="text-xs sm:text-sm font-extrabold text-zinc-900">1,000,000</div>
+            </div>
+            <div class="hidden md:block bg-zinc-50 border border-zinc-300 rounded-lg px-2.5 py-1.5 text-center">
+                <div class="text-[10px] uppercase tracking-wider font-bold text-zinc-500">Ընդհանուր արժեք</div>
+                <div class="text-xs sm:text-sm font-extrabold text-emerald-700">10,000,000 ֏</div>
+            </div>
+            <button id="open-rules-btn" class="bg-white hover:bg-zinc-100 active:translate-y-0.5 border-2 border-zinc-900 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold shadow-[2px_2px_0px_#09090b] transition cursor-pointer flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-zinc-900" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span>Կանոններ</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+
+        <!-- Interactive Canvas Area -->
+        <section class="relative flex-1 flex flex-col min-h-[48vh] lg:min-h-0 overflow-hidden">
+            <!-- Toolbar -->
+            <div class="bg-white/95 backdrop-blur border-b border-zinc-300 px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-20 shrink-0">
+                <!-- Mode Toggle -->
+                <div class="inline-flex bg-zinc-200 p-1 rounded-lg border border-zinc-300">
+                    <button id="mode-select-btn" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="square" stroke-dasharray="3 2" d="M4 4h16v16H4z"/>
+                        </svg>
+                        <span>Ընտրել բլոկ</span>
+                    </button>
+                    <button id="mode-pan-btn" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold text-zinc-700 hover:text-zinc-900 transition cursor-pointer flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/>
+                        </svg>
+                        <span>Շարժել</span>
+                    </button>
+                </div>
+
+                <!-- Cursor Coordinates -->
+                <div class="hidden sm:flex items-center gap-2 text-xs font-mono font-bold text-zinc-600 bg-zinc-100 border border-zinc-300 px-2.5 py-1.5 rounded-md">
+                    <span>X: <span id="hover-x" class="text-zinc-950">0</span></span>
+                    <span class="text-zinc-400">|</span>
+                    <span>Y: <span id="hover-y" class="text-zinc-950">0</span></span>
+                </div>
+
+                <!-- Zoom Controls -->
+                <div class="flex items-center gap-1.5">
+                    <button id="zoom-out-btn" title="Փոքրացնել" class="w-8 h-8 bg-white hover:bg-zinc-100 border border-zinc-900 rounded-md font-bold text-base flex items-center justify-center cursor-pointer">−</button>
+                    <span id="zoom-level" class="text-xs font-bold font-mono w-12 text-center">100%</span>
+                    <button id="zoom-in-btn" title="Մեծացնել" class="w-8 h-8 bg-white hover:bg-zinc-100 border border-zinc-900 rounded-md font-bold text-base flex items-center justify-center cursor-pointer">+</button>
+                    <button id="zoom-reset-btn" class="px-2.5 h-8 bg-white hover:bg-zinc-100 border border-zinc-900 rounded-md text-xs font-bold cursor-pointer">Կենտրոն</button>
+                </div>
+            </div>
+
+            <!-- Scrollable / Pannable Viewport -->
+            <div id="viewport" class="canvas-viewport relative flex-1 overflow-hidden cursor-crosshair">
+                <div id="wall" class="pixel-wall border-2 border-zinc-900">
+                    <!-- Occupied Demo Blocks Layer -->
+                    <div id="occupied-layer" class="absolute inset-0 pointer-events-none"></div>
+                    <!-- User Selection Rectangle -->
+                    <div id="selection-box" class="hidden absolute border-2 border-blue-600 bg-blue-500/25 pointer-events-none z-20">
+                        <div id="selection-label" class="absolute -top-7 left-0 bg-blue-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap shadow"></div>
+                    </div>
+                </div>
+
+                <!-- Floating Hint Badge -->
+                <div id="canvas-hint" class="absolute bottom-3 left-3 bg-zinc-900/85 text-white text-xs font-medium px-3 py-1.5 rounded-lg pointer-events-none backdrop-blur-sm max-w-[90%]">
+                    Քաշեք մկնիկով կամ մատով՝ ազատ բլոկ ընտրելու համար
+                </div>
+            </div>
+        </section>
+
+        <!-- Sticky Order Side / Bottom Panel -->
+        <aside class="w-full lg:w-[360px] bg-white border-t-2 lg:border-t-0 lg:border-l-2 border-zinc-900 flex flex-col shrink-0 max-h-[45vh] lg:max-h-none z-20">
+            <div class="p-4 overflow-y-auto custom-scroll flex-1 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-extrabold">Պատվերի հաշվիչ</h2>
+                    <span class="text-[11px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">10 ֏ / պիքսել</span>
+                </div>
+
+                <!-- Overlap Warning -->
+                <div id="overlap-warning" class="hidden bg-red-50 border-2 border-red-600 text-red-800 text-xs font-bold p-2.5 rounded-lg">
+                    ⚠️ Ընտրված տարածքը հատվում է արդեն զբաղված բլոկի հետ։ Խնդրում ենք ընտրել ազատ տեղ։
+                </div>
+
+                <!-- Coordinates & Size Inputs -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="bg-zinc-50 border border-zinc-300 rounded-lg p-2">
+                        <label for="input-x" class="block text-[10px] font-bold text-zinc-500 uppercase mb-1">Կոորդինատ X (0–999)</label>
+                        <input id="input-x" type="number" min="0" max="999" value="0" class="w-full bg-white border border-zinc-300 rounded px-2 py-1 text-sm font-bold font-mono focus:outline-none focus:border-blue-600">
+                    </div>
+                    <div class="bg-zinc-50 border border-zinc-300 rounded-lg p-2">
+                        <label for="input-y" class="block text-[10px] font-bold text-zinc-500 uppercase mb-1">Կոորդինատ Y (0–999)</label>
+                        <input id="input-y" type="number" min="0" max="999" value="0" class="w-full bg-white border border-zinc-300 rounded px-2 py-1 text-sm font-bold font-mono focus:outline-none focus:border-blue-600">
+                    </div>
+                    <div class="bg-zinc-50 border border-zinc-300 rounded-lg p-2">
+                        <label for="input-w" class="block text-[10px] font-bold text-zinc-500 uppercase mb-1">Լայնություն (px)</label>
+                        <input id="input-w" type="number" min="0" max="1000" value="0" class="w-full bg-white border border-zinc-300 rounded px-2 py-1 text-sm font-bold font-mono focus:outline-none focus:border-blue-600">
+                    </div>
+                    <div class="bg-zinc-50 border border-zinc-300 rounded-lg p-2">
+                        <label for="input-h" class="block text-[10px] font-bold text-zinc-500 uppercase mb-1">Բարձրություն (px)</label>
+                        <input id="input-h" type="number" min="0" max="1000" value="0" class="w-full bg-white border border-zinc-300 rounded px-2 py-1 text-sm font-bold font-mono focus:outline-none focus:border-blue-600">
+                    </div>
+                </div>
+
+                <!-- Summary Card -->
+                <div class="bg-zinc-950 text-white rounded-xl p-3.5 space-y-2 border-2 border-zinc-900">
+                    <div class="flex justify-between text-xs text-zinc-400">
+                        <span>Չափը</span>
+                        <span id="summary-size" class="font-mono font-bold text-white">0 × 0 px</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-zinc-400">
+                        <span>Պիքսելների քանակը</span>
+                        <span id="summary-pixels" class="font-mono font-bold text-white">0 պիքսել</span>
+                    </div>
+                    <div class="border-t border-zinc-800 pt-2 flex justify-between items-baseline">
+                        <span class="text-sm font-bold">Ընդհանուր գին</span>
+                        <span id="summary-price" class="text-xl font-extrabold text-blue-400">0 դրամ</span>
+                    </div>
+                </div>
+
+                <!-- Optional Note / Link -->
+                <div>
+                    <label for="input-note" class="block text-xs font-bold text-zinc-700 mb-1">Նշում / Հղում (Instagram, Telegram կամ տեքստ)</label>
+                    <input id="input-note" type="text" placeholder="Օրինակ՝ @my_page կամ իմ նկարը" class="w-full bg-zinc-50 border-2 border-zinc-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-600 focus:bg-white">
+                </div>
+
+                <!-- Copy Order Button -->
+                <button id="copy-order-btn" disabled class="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-zinc-300 disabled:text-zinc-500 disabled:cursor-not-allowed text-white font-extrabold py-3 px-4 rounded-xl border-2 border-zinc-900 shadow-[3px_3px_0px_#09090b] active:translate-y-0.5 active:shadow-[1px_1px_0px_#09090b] transition cursor-pointer flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                    <span>Պատճենել պատվերի կոդը</span>
+                </button>
+
+                <!-- Clear Instruction -->
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-950 leading-relaxed">
+                    <p class="font-bold mb-1">Ինչպե՞ս պատվիրել</p>
+                    <p>1. Ընտրեք ազատ բլոկ կայքի ցանցի վրա։</p>
+                    <p>2. Սեղմեք <strong>«Պատճենել պատվերի կոդը»</strong>։</p>
+                    <p>3. Ուղարկեք կոդն ու ձեր նկարը մեր Telegram-ին՝ <span class="font-mono font-bold bg-white px-1.5 py-0.5 rounded border border-blue-200">@your_project_tg</span></p>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Rules Modal -->
+    <div id="rules-modal" class="hidden fixed inset-0 bg-zinc-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-zinc-900 rounded-2xl shadow-[6px_6px_0px_#09090b] w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b-2 border-zinc-900 flex items-center justify-between bg-zinc-50">
+                <h2 class="text-lg font-extrabold">Կայքի կանոններ</h2>
+                <button id="close-rules-btn" class="w-8 h-8 rounded-lg border-2 border-zinc-900 bg-white hover:bg-zinc-100 font-bold flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+            <div class="p-5 overflow-y-auto custom-scroll space-y-4 text-sm leading-relaxed">
+                <div class="border-l-4 border-blue-600 pl-3">
+                    <h3 class="font-extrabold text-zinc-950">1. Արգելված բովանդակություն</h3>
+                    <p class="text-zinc-600 mt-0.5">Չեն տեղադրվում հայհոյանքներ, վիրավորանքներ, սպառնալիքներ, անձնական տվյալների հրապարակում (առանց համաձայնության), 18+ կամ օրենքով արգելված նյութեր, ինչպես նաև ազարտային խաղերի ու ծխախոտի գովազդ։</p>
+                </div>
+                <div class="border-l-4 border-blue-600 pl-3">
+                    <h3 class="font-extrabold text-zinc-950">2. Մոդերացիա</h3>
+                    <p class="text-zinc-600 mt-0.5">Բոլոր նկարներն ու գրությունները տեղադրվում են ստուգումից հետո։ Ադմինիստրացիան իրավունք ունի մերժել կամ հեռացնել կանոնները խախտող ցանկացած բլոկ՝ առանց գումարի վերադարձի։</p>
+                </div>
+                <div class="border-l-4 border-blue-600 pl-3">
+                    <h3 class="font-extrabold text-zinc-950">3. Վճարում և վերադարձ</h3>
+                    <p class="text-zinc-600 mt-0.5">Գնված պիքսելները և տեղադրված պատկերը վերջնական են․ եթե պատվերը հաստատվել և տեղադրվել է կայքում, գումարը չի վերադարձվում։</p>
+                </div>
+                <div class="border-l-4 border-blue-600 pl-3">
+                    <h3 class="font-extrabold text-zinc-950">4. Պատասխանատվություն</h3>
+                    <p class="text-zinc-600 mt-0.5">Տեղադրված նկարի, տեքստի և հղման բովանդակության համար պատասխանատու է գնորդը։</p>
+                </div>
+                <div class="border-l-4 border-blue-600 pl-3">
+                    <h3 class="font-extrabold text-zinc-950">5. Անփոփոխելիություն</h3>
+                    <p class="text-zinc-600 mt-0.5">Հաստատված բլոկը մնում է իր կոորդինատներում և չի փոխարինվում ուրիշի կողմից։</p>
+                </div>
+            </div>
+            <div class="px-5 py-3 border-t border-zinc-200 bg-zinc-50 flex justify-end">
+                <button id="close-rules-btn-bottom" class="bg-zinc-900 hover:bg-zinc-800 text-white font-bold px-5 py-2 rounded-lg text-sm cursor-pointer">Հասկանալի է</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Toast -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-zinc-950 text-white border-2 border-blue-500 px-4 py-2.5 rounded-xl text-sm font-bold shadow-xl z-50 flex items-center gap-2">
+        <span class="text-emerald-400">✓</span>
+        <span id="toast-text">Պատվերի կոդը պատճենվեց</span>
+    </div>
+
+    <script>
+        // =========================
+        // Configuration & Demo Data
+        // =========================
+        const WALL_SIZE = 1000;
+        const TOTAL_PIXELS = WALL_SIZE * WALL_SIZE; // 1,000,000
+        const PRICE_PER_PIXEL = 10; // AMD
+        const GRID_SNAP = 10; // Snap drag selection to 10px increments
+
+        // Pre-populated demo blocks so users see how the wall works
+        const occupiedBlocks = [
+            { x: 100, y: 100, w: 120, h: 80, label: 'Օրինակ 1', color: '#2563eb', textColor: '#ffffff' },
+            { x: 300, y: 150, w: 100, h: 100, label: 'Գովազդ', color: '#16a34a', textColor: '#ffffff' },
+            { x: 180, y: 310, w: 160, h: 60, label: 'Տեղը զբաղված է', color: '#18181b', textColor: '#ffffff' }
+        ];
+
+        // State
+        let mode = 'select'; // 'select' | 'pan'
+        let scale = 0.8;
+        let panX = 24;
+        let panY = 24;
+
+        let selection = { x: 0, y: 0, w: 0, h: 0 };
+        let isDragging = false;
+        let dragStart = { x: 0, y: 0 }; // wall coords for select, screen coords for pan
+        let panStart = { x: 0, y: 0 };
+
+        // DOM Elements
+        const viewport = document.getElementById('viewport');
+        const wall = document.getElementById('wall');
+        const occupiedLayer = document.getElementById('occupied-layer');
+        const selectionBox = document.getElementById('selection-box');
+        const selectionLabel = document.getElementById('selection-label');
+        const overlapWarning = document.getElementById('overlap-warning');
+        const canvasHint = document.getElementById('canvas-hint');
+
+        const hoverXEl = document.getElementById('hover-x');
+        const hoverYEl = document.getElementById('hover-y');
+        const zoomLevelEl = document.getElementById('zoom-level');
+
+        const modeSelectBtn = document.getElementById('mode-select-btn');
+        const modePanBtn = document.getElementById('mode-pan-btn');
+
+        const inputX = document.getElementById('input-x');
+        const inputY = document.getElementById('input-y');
+        const inputW = document.getElementById('input-w');
+        const inputH = document.getElementById('input-h');
+        const inputNote = document.getElementById('input-note');
+
+        const summarySize = document.getElementById('summary-size');
+        const summaryPixels = document.getElementById('summary-pixels');
+        const summaryPrice = document.getElementById('summary-price');
+        const copyOrderBtn = document.getElementById('copy-order-btn');
+
+        const statSold = document.getElementById('stat-sold');
+        const statAvailable = document.getElementById('stat-available');
+
+        const rulesModal = document.getElementById('rules-modal');
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toast-text');
+
+        // =========================
+        // Helper Functions
+        // =========================
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        function showToast(message) {
+            toastText.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(showToast.timer);
+            showToast.timer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
+        function checkOverlap(a) {
+            if (a.w <= 0 || a.h <= 0) return false;
+            return occupiedBlocks.some(b =>
+                a.x < b.x + b.w &&
+                a.x + a.w > b.x &&
+                a.y < b.y + b.h &&
+                a.y + a.h > b.y
+            );
+        }
+
+        function updateTransform() {
+            wall.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+            zoomLevelEl.textContent = `${Math.round(scale * 100)}%`;
+        }
+
+        function fitWallToView() {
+            const rect = viewport.getBoundingClientRect();
+            const minDim = Math.min(rect.width, rect.height);
+            scale = Math.max(0.35, Math.min(1, (minDim - 40) / WALL_SIZE));
+            panX = Math.max(16, (rect.width - WALL_SIZE * scale) / 2);
+            panY = Math.max(16, (rect.height - WALL_SIZE * scale) / 2);
+            updateTransform();
+        }
+
+        function renderOccupiedBlocks() {
+            occupiedLayer.innerHTML = '';
+            let soldCount = 0;
+            occupiedBlocks.forEach(b => {
+                soldCount += b.w * b.h;
+                const el = document.createElement('div');
+                el.style.position = 'absolute';
+                el.style.left = `${b.x}px`;
+                el.style.top = `${b.y}px`;
+                el.style.width = `${b.w}px`;
+                el.style.height = `${b.h}px`;
+                el.style.backgroundColor = b.color;
+                el.style.color = b.textColor;
+                el.className = 'border border-zinc-900/50 flex items-center justify-center text-center p-1 overflow-hidden select-none';
+                el.innerHTML = `<span class="text-[11px] font-extrabold leading-tight drop-shadow">${b.label}</span>`;
+                occupiedLayer.appendChild(el);
+            });
+            statSold.textContent = formatNumber(soldCount);
+            statAvailable.textContent = formatNumber(TOTAL_PIXELS - soldCount);
+        }
+
+        function updateSelectionUI(syncInputs = true) {
+            const { x, y, w, h } = selection;
+            const pixels = w * h;
+            const price = pixels * PRICE_PER_PIXEL;
+            const hasOverlap = checkOverlap(selection);
+
+            if (w > 0 && h > 0) {
+                selectionBox.classList.remove('hidden');
+                selectionBox.style.left = `${x}px`;
+                selectionBox.style.top = `${y}px`;
+                selectionBox.style.width = `${w}px`;
+                selectionBox.style.height = `${h}px`;
+
+                if (hasOverlap) {
+                    selectionBox.className = 'absolute border-2 border-red-600 bg-red-500/30 pointer-events-none z-20';
+                    selectionLabel.className = 'absolute -top-7 left-0 bg-red-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap shadow';
+                    selectionLabel.textContent = `Զբաղված է (${w}×${h})`;
+                } else {
+                    selectionBox.className = 'absolute border-2 border-blue-600 bg-blue-500/25 pointer-events-none z-20';
+                    selectionLabel.className = 'absolute -top-7 left-0 bg-blue-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap shadow';
+                    selectionLabel.textContent = `${w}×${h} (${formatNumber(price)} ֏)`;
+                }
+            } else {
+                selectionBox.classList.add('hidden');
+            }
+
+            if (syncInputs) {
+                inputX.value = x;
+                inputY.value = y;
+                inputW.value = w;
+                inputH.value = h;
+            }
+
+            summarySize.textContent = `${w} × ${h} px`;
+            summaryPixels.textContent = `${formatNumber(pixels)} պիքսել`;
+            summaryPrice.textContent = `${formatNumber(price)} դրամ`;
+
+            if (hasOverlap) {
+                overlapWarning.classList.remove('hidden');
+            } else {
+                overlapWarning.classList.add('hidden');
+            }
+
+            copyOrderBtn.disabled = !(pixels > 0 && !hasOverlap);
+        }
+
+        function setMode(newMode) {
+            mode = newMode;
+            if (mode === 'select') {
+                modeSelectBtn.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer flex items-center gap-1.5';
+                modePanBtn.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold text-zinc-700 hover:text-zinc-900 transition cursor-pointer flex items-center gap-1.5';
+                viewport.style.cursor = 'crosshair';
+                canvasHint.textContent = 'Քաշեք մկնիկով կամ մատով՝ ազատ բլոկ ընտրելու համար';
+            } else {
+                modePanBtn.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-zinc-900 text-white shadow-sm transition cursor-pointer flex items-center gap-1.5';
+                modeSelectBtn.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold text-zinc-700 hover:text-zinc-900 transition cursor-pointer flex items-center gap-1.5';
+                viewport.style.cursor = 'grab';
+                canvasHint.textContent = 'Քաշեք՝ պիքսելային պատը շարժելու համար';
+            }
+        }
+
+        function getWallCoords(clientX, clientY) {
+            const rect = viewport.getBoundingClientRect();
+            const rawX = (clientX - rect.left - panX) / scale;
+            const rawY = (clientY - rect.top - panY) / scale;
+            return {
+                x: Math.max(0, Math.min(WALL_SIZE, Math.round(rawX))),
+                y: Math.max(0, Math.min(WALL_SIZE, Math.round(rawY)))
+            };
+        }
+
+        function snap(val) {
+            return Math.max(0, Math.min(WALL_SIZE, Math.round(val / GRID_SNAP) * GRID_SNAP));
+        }
+
+        // =========================
+        // Pointer Events (Mouse + Touch)
+        // =========================
+        viewport.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            isDragging = true;
+            viewport.setPointerCapture(e.pointerId);
+
+            if (mode === 'pan') {
+                dragStart = { x: e.clientX, y: e.clientY };
+                panStart = { x: panX, y: panY };
+                viewport.style.cursor = 'grabbing';
+            } else {
+                const pos = getWallCoords(e.clientX, e.clientY);
+                dragStart = { x: snap(pos.x), y: snap(pos.y) };
+                selection = { x: dragStart.x, y: dragStart.y, w: 0, h: 0 };
+                updateSelectionUI(true);
+            }
+        });
+
+        viewport.addEventListener('pointermove', (e) => {
+            const pos = getWallCoords(e.clientX, e.clientY);
+            hoverXEl.textContent = pos.x;
+            hoverYEl.textContent = pos.y;
+
+            if (!isDragging) return;
+
+            if (mode === 'pan') {
+                panX = panStart.x + (e.clientX - dragStart.x);
+                panY = panStart.y + (e.clientY - dragStart.y);
+                updateTransform();
+            } else {
+                const curX = snap(pos.x);
+                const curY = snap(pos.y);
+                const x = Math.min(dragStart.x, curX);
+                const y = Math.min(dragStart.y, curY);
+                const w = Math.abs(curX - dragStart.x);
+                const h = Math.abs(curY - dragStart.y);
+                selection = { x, y, w, h };
+                updateSelectionUI(true);
+            }
+        });
+
+        viewport.addEventListener('pointerup', (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            viewport.releasePointerCapture(e.pointerId);
+            if (mode === 'pan') {
+                viewport.style.cursor = 'grab';
+            }
+        });
+
+        // Mouse wheel zoom centered on cursor
+        viewport.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const rect = viewport.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+
+            const oldScale = scale;
+            const zoomFactor = e.deltaY < 0 ? 1.15 : 0.87;
+            scale = Math.max(0.25, Math.min(4, scale * zoomFactor));
+
+            panX = mouseX - (mouseX - panX) * (scale / oldScale);
+            panY = mouseY - (mouseY - panY) * (scale / oldScale);
+            updateTransform();
+        }, { passive: false });
+
+        // =========================
+        // Buttons & Inputs
+        // =========================
+        modeSelectBtn.addEventListener('click', () => setMode('select'));
+        modePanBtn.addEventListener('click', () => setMode('pan'));
+
+        document.getElementById('zoom-in-btn').addEventListener('click', () => {
+            scale = Math.min(4, scale * 1.25);
+            updateTransform();
+        });
+        document.getElementById('zoom-out-btn').addEventListener('click', () => {
+            scale = Math.max(0.25, scale * 0.8);
+            updateTransform();
+        });
+        document.getElementById('zoom-reset-btn').addEventListener('click', fitWallToView);
+
+        // Manual input synchronization
+        [inputX, inputY, inputW, inputH].forEach(el => {
+            el.addEventListener('input', () => {
+                let x = Math.max(0, Math.min(WALL_SIZE - 1, parseInt(inputX.value) || 0));
+                let y = Math.max(0, Math.min(WALL_SIZE - 1, parseInt(inputY.value) || 0));
+                let w = Math.max(0, Math.min(WALL_SIZE - x, parseInt(inputW.value) || 0));
+                let h = Math.max(0, Math.min(WALL_SIZE - y, parseInt(inputH.value) || 0));
+                selection = { x, y, w, h };
+                updateSelectionUI(false);
+            });
+        });
+
+        // Copy Order Code using execCommand for iframe compatibility
+        copyOrderBtn.addEventListener('click', () => {
+            const { x, y, w, h } = selection;
+            const pixels = w * h;
+            const price = pixels * PRICE_PER_PIXEL;
+            if (pixels <= 0 || checkOverlap(selection)) return;
+
+            const note = inputNote.value.trim() || 'Չի նշվել';
+            const orderText = `Կոորդինատներ: X=${x}, Y=${y} | Չափ: ${w}×${h} (${formatNumber(pixels)} պիքսել) | Գին: ${formatNumber(price)} դրամ | Նշում/Հղում: ${note}`;
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = orderText;
+            tempArea.style.position = 'fixed';
+            tempArea.style.left = '-9999px';
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Պատվերի կոդը պատճենվեց։ Ուղարկեք @your_project_tg');
+            } catch (err) {
+                showToast('Չհաջողվեց պատճենել');
+            }
+            document.body.removeChild(tempArea);
+        });
+
+        // Rules Modal Events
+        document.getElementById('open-rules-btn').addEventListener('click', () => {
+            rulesModal.classList.remove('hidden');
+        });
+        document.getElementById('close-rules-btn').addEventListener('click', () => {
+            rulesModal.classList.add('hidden');
+        });
+        document.getElementById('close-rules-btn-bottom').addEventListener('click', () => {
+            rulesModal.classList.add('hidden');
+        });
+        rulesModal.addEventListener('click', (e) => {
+            if (e.target === rulesModal) rulesModal.classList.add('hidden');
+        });
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            renderOccupiedBlocks();
+            fitWallToView();
+            updateSelectionUI(true);
+        });
+        window.addEventListener('resize', () => {
+            updateTransform();
+        });
+    </script>
+</body>
+</html>
